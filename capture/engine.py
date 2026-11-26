@@ -120,6 +120,44 @@ def correlate(events, decoy_state, self_identifiers=None):
     return captures
 
 
+def _capture_key(c):
+    return (c.get("type"), c.get("decoy"), c.get("access_key_id"),
+            c.get("event_name"), c.get("time"))
+
+
+def dedupe_captures(captures):
+    """Drop repeats — every poll of the watch loop sees the same events again."""
+    seen, out = set(), []
+    for c in captures:
+        k = _capture_key(c)
+        if k not in seen:
+            seen.add(k)
+            out.append(c)
+    return out
+
+
+def merge_captures(existing, new):
+    """
+    Add newly seen captures to the ones already on record.
+
+    CloudTrail is only queried for the last CAPTURE_LOOKBACK_MIN minutes, so
+    overwriting the file with each poll's results silently erased the breach
+    evidence once it aged out of that window.
+    """
+    order = {"CONFIRMED_BREACH": 0, "SUSPICIOUS": 1}
+    merged = dedupe_captures(list(existing) + list(new))
+    merged.sort(key=lambda c: (order.get(c["severity"], 9), c.get("time") or ""))
+    return merged
+
+
+def load_captures(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f).get("captures", [])
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
+
 def save_captures(captures, path):
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"count": len(captures), "captures": captures}, f, indent=2)

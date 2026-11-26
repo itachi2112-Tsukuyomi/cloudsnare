@@ -9,8 +9,8 @@ latest Mapper snapshot (real exposures), then produces:
 Usage (project root, venv active):
     python -m intelligence.run_intel
 
-The AI report is optional: set ANTHROPIC_API_KEY to enable it, otherwise
-a clean template report is produced.
+The AI report is optional: it uses the same LLM key as the chat (see .env),
+otherwise a clean template report is produced.
 """
 
 import sys
@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config import (
     DECOY_STATE_FILE, CAPTURE_FILE, INTEL_FILE, REPORT_FILE,
-    SNAPSHOT_DIR, ANTHROPIC_MODEL,
+    SNAPSHOT_DIR,
 )
 from intelligence.analyze import analyze
 from intelligence.report import generate_report
@@ -72,9 +72,11 @@ def main():
     print(f"Techniques mapped  : {len(intel['techniques'])}")
     print(f"Timeline events    : {len(intel['timeline'])}")
 
-    mode, path = generate_report(intel, decoy_state, ANTHROPIC_MODEL, REPORT_FILE)
+    mode, path, reason = generate_report(intel, decoy_state, REPORT_FILE)
     print(f"\n[+] Intelligence saved : {os.path.basename(INTEL_FILE)}")
     print(f"[+] Incident report    : {os.path.basename(path)}  ({mode} mode)")
+    if reason:
+        print(f"    AI report skipped: {reason}")
     print("    Open it to read the full write-up.\n")
 
 

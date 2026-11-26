@@ -6,9 +6,7 @@ resources and create secure-by-default S3 buckets and EC2 instances. It asks
 follow-up questions when it needs details, and always asks you to confirm
 before creating anything.
 
-Requires:
-    pip install anthropic
-    set ANTHROPIC_API_KEY=...   (Windows: $env:ANTHROPIC_API_KEY="...")
+Requires an LLM key in .env — OPENROUTER_API_KEY by default (see .env.example).
 
 Usage (project root, venv active):
     python -m agent.chat
@@ -38,10 +36,8 @@ def _confirm(action_text):
 
 def main():
     if not available():
-        if LLM_PROVIDER == "openrouter":
-            print("[!] Set OPENROUTER_API_KEY first (and: pip install openai).")
-        else:
-            print("[!] Set ANTHROPIC_API_KEY first (and: pip install anthropic).")
+        key = "OPENROUTER_API_KEY" if LLM_PROVIDER == "openrouter" else "ANTHROPIC_API_KEY"
+        print(f"[!] Set {key} in .env first (and: pip install -r requirements.txt).")
         sys.exit(1)
 
     model = LLM_MODEL if LLM_PROVIDER == "openrouter" else ANTHROPIC_MODEL

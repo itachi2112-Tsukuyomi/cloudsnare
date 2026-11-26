@@ -100,7 +100,9 @@ def _merge_real_keys_into_state():
             d["real_access_key_id"] = by_bucket[d["bucket"]]
     with open(DECOY_STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
-    print("[+] Recorded real honeytoken key IDs for capture watching.")
+    print("[+] Honeytoken keys planted (real, deny-all — watched in CloudTrail):")
+    for d in state.get("decoys", []):
+        print(f"      {d.get('real_access_key_id', '?')}  ->  {d['bucket']}")
 
 
 def _check_terraform_bin():
@@ -111,8 +113,14 @@ def _check_terraform_bin():
         sys.exit(1)
 
 
-def build_decoys():
-    """Generate decoy names + honeytokens and write Terraform. Returns state dict."""
+def build_decoys(persist=True):
+    """
+    Generate decoy names + honeytokens and write Terraform. Returns state dict.
+
+    persist=False is for --plan: decoys.json is what the capture engine and the
+    dashboard treat as "these traps are live", so a preview must not write it —
+    otherwise it shows phantom decoys, or wipes the key ids of real ones.
+    """
     real = _real_resource_names()
     base_names = generate_decoy_names(real, DECOY_COUNT, DECOY_NAMING, JUICY_NAMES)
 
@@ -136,15 +144,14 @@ def build_decoys():
                 "bucket": d["bucket"],
                 "base": d["base"],
                 "token_id": d["token"]["token_id"],
-                "fake_access_key": d["token"]["fake_access_key"],
-                "honeytoken_file": d["token"]["file_name"],
             }
             for d in decoys
         ],
     }
-    os.makedirs(os.path.dirname(DECOY_STATE_FILE), exist_ok=True)
-    with open(DECOY_STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2)
+    if persist:
+        os.makedirs(os.path.dirname(DECOY_STATE_FILE), exist_ok=True)
+        with open(DECOY_STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(state, f, indent=2)
     return state
 
 
@@ -153,9 +160,8 @@ def print_state(state):
     print(f"Naming strategy : {state['naming']}"
           f"  (mirrored from real resources: {state['mirrored_from_real']})")
     for d in state["decoys"]:
-        print(f"  - {d['bucket']}")
-        print(f"      honeytoken file : {d['honeytoken_file']}")
-        print(f"      fake access key : {d['fake_access_key']}  (token {d['token_id']})")
+        print(f"  - {d['bucket']}  (token {d['token_id']})")
+        print("      bait: credentials.txt holding a deny-all IAM key")
     print()
 
 
@@ -177,7 +183,7 @@ def main():
         return
 
     print("[*] Building Mirror Decoys from your attack surface ...")
-    state = build_decoys()
+    state = build_decoys(persist=not args.plan)
     print_state(state)
 
     print("[*] Initializing Terraform ...")

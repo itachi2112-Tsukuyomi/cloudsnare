@@ -17,7 +17,7 @@ human approval — **acts** to remediate the real exposures.
 
 | Stage | Module | What happens |
 |-------|--------|--------------|
-| **MAP** | `mapper/` | Scans the AWS account for internet-facing resources (public S3, open ports, exposed APIs, public RDS/Lambda/ELB) and diffs snapshots to detect changes. |
+| **MAP** | `mapper/` | Scans the AWS account for internet-facing resources (public S3 buckets, open security-group ports, public EC2 instances, public RDS, public Lambda URLs, internet-facing load balancers), scores the exposure 0–100, and diffs snapshots to detect changes. |
 | **DECEIVE** | `deception/` | Deploys decoy resources via Terraform. "Mirror Decoys" copy the real environment's naming so they blend in. Each carries a real-but-powerless honeytoken credential. |
 | **CAPTURE** | `capture/` | Reads CloudTrail. Any use of a planted honeytoken key is a high-confidence **confirmed breach**, attributed to the exact decoy and source IP. |
 | **LEARN** | `intelligence/` | Computes Time-to-Attack, maps actions to MITRE ATT&CK-style techniques, builds a timeline, and writes a plain-English incident report (AI-optional). |
@@ -71,17 +71,28 @@ pip install -r requirements.txt
 # 3. Configure AWS (stored locally, never in code)
 aws configure
 
-# 4. Set your email in config.py (ALERT_EMAIL), then verify
+# 4. Local settings: copy the template, then fill in your alert email and
+#    (optional) a free OpenRouter key for the AI chat — https://openrouter.ai/keys
+copy .env.example .env
+
+# 5. Verify AWS, Terraform and the AI key, then set the $5 billing alarm
 python scripts/verify_setup.py
 python scripts/setup_billing_alarm.py
 ```
 
-Requires: an AWS account (Free Tier is fine) with CloudTrail enabled, and
-Terraform installed (set its path in `config.py` if not on PATH).
+Requires: an AWS account (Free Tier is fine) and Terraform installed (set
+`CLOUDSNARE_TERRAFORM_BIN` in `.env` if it isn't at `C:\terraform\terraform.exe`).
+The AI features are optional: without a key the SOC Chat still returns the
+matching records, and the incident report uses a built-in template.
 
 ---
 
 ## Running the loop
+
+For a live demonstration, use the numbered scripts in `demo/` — see
+[demo/DEMO_STEPS.md](demo/DEMO_STEPS.md). Presentation material is in
+[PRESENTATION.md](PRESENTATION.md) and [SPEAKER_NOTES.md](SPEAKER_NOTES.md).
+The individual stages can also be run directly:
 
 ```bash
 python -m mapper.run_mapper            # MAP: scan the attack surface

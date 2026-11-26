@@ -13,6 +13,8 @@ Produces:
 
 from datetime import datetime
 
+from capture.engine import dedupe_captures as dedupe
+
 
 # A small, readable map from AWS actions to attacker intent (MITRE-style).
 TECHNIQUE_MAP = {
@@ -33,18 +35,6 @@ def _parse_time(s):
         return datetime.fromisoformat(s.replace("Z", "+00:00"))
     except (ValueError, AttributeError):
         return None
-
-
-def dedupe(captures):
-    """Collapse repeated captures (the watch loop re-reports the same events)."""
-    seen, out = set(), []
-    for c in captures:
-        key = (c.get("type"), c.get("decoy"), c.get("access_key_id"),
-               c.get("event_name"), c.get("time"))
-        if key not in seen:
-            seen.add(key)
-            out.append(c)
-    return out
 
 
 def build_timeline(captures):

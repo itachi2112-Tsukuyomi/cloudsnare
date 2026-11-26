@@ -24,7 +24,9 @@ from config import (
     DECOY_STATE_FILE, CAPTURE_FILE,
 )
 from capture.cloudtrail import fetch_recent_events
-from capture.engine import load_decoy_state, correlate, save_captures
+from capture.engine import (
+    load_decoy_state, correlate, load_captures, merge_captures, save_captures,
+)
 
 
 def _print_captures(captures):
@@ -79,9 +81,13 @@ def scan_once():
     print(f"[*] {len(events)} events pulled. Correlating against decoys...")
 
     self_ids = _self_identifiers(AWS_REGION)
-    captures = correlate(events, state, self_identifiers=self_ids)
+    fresh = correlate(events, state, self_identifiers=self_ids)
+    existing = load_captures(CAPTURE_FILE)
+    captures = merge_captures(existing, fresh)
     save_captures(captures, CAPTURE_FILE)
     _print_captures(captures)
+    print(f"[*] {len(captures) - len(existing)} new capture(s); "
+          f"{len(captures)} on record.")
     return captures
 
 

@@ -3,16 +3,15 @@ CLOUDSNARE Intelligence — incident report generator.
 
 Produces a plain-English incident report from the analysis. Two modes:
 
-  AI mode (optional): if ANTHROPIC_API_KEY is set and the SDK is installed,
-    an LLM writes a natural-language summary from the structured facts.
-  Template mode (default fallback): a clean, deterministic report built
-    directly from the analysis — no API key required.
+  AI mode (optional): uses the same LLM provider as the chat (config.LLM_PROVIDER,
+    OpenRouter by default), so it works with whatever key the chat uses.
+  Template mode (fallback): a clean, deterministic report built directly
+    from the analysis — no API key required.
 
 The project never DEPENDS on the API key; the template report is a
 first-class output on its own.
 """
 
-import os
 import json
 
 
@@ -73,15 +72,14 @@ def _template_report(intel, decoy_state):
     return "\n".join(lines)
 
 
-def _ai_report(intel, decoy_state, model):
-    """Try to generate an AI report. Returns text or None on any failure."""
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        return None
-    try:
-        import anthropic
-    except ImportError:
-        return None
+def _ai_report(intel):
+    """
+    Try to generate an AI report. Returns (text, reason) with exactly one set.
+
+    This used to read ANTHROPIC_API_KEY directly, so with the default
+    OpenRouter setup it silently fell back to the template every time.
+    """
+    from agent.llm import simple_chat, short_error
 
     facts = {
         "verdict": ("CONFIRMED_BREACH" if intel["attacker"]["confirmed_breach"]
@@ -101,29 +99,25 @@ def _ai_report(intel, decoy_state, model):
         "Timeline (brief), Recommended Actions."
     )
     try:
-        client = anthropic.Anthropic(api_key=api_key)
-        msg = client.messages.create(
-            model=model,
-            max_tokens=1200,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        return "".join(
-            block.text for block in msg.content if getattr(block, "type", "") == "text"
-        )
-    except Exception:
-        return None
+        # Reasoning fallback models think before writing; leave them room.
+        text = simple_chat(prompt, max_tokens=3000)
+    except Exception as e:  # noqa: BLE001 - template is always available
+        return None, short_error(e)
+    if not (text or "").strip():
+        return None, "the model returned an empty report"
+    return text, None
 
 
-def generate_report(intel, decoy_state, model, report_path):
+def generate_report(intel, decoy_state, report_path):
     """
     Write the incident report to disk. Uses AI if available, else template.
-    Returns (mode, path).
+    Returns (mode, path, reason) — reason says why AI was skipped, else None.
     """
-    text = _ai_report(intel, decoy_state, model)
+    text, reason = _ai_report(intel)
     mode = "AI"
     if not text:
         text = _template_report(intel, decoy_state)
         mode = "template"
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(text)
-    return mode, report_path
+    return mode, report_path, reason

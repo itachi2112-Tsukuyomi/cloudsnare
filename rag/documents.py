@@ -10,8 +10,9 @@ retriever match a plain-English question ("what did the attacker do?") against
 the data, and gives the LLM readable context to answer from.
 """
 
-import os
 import json
+
+from capture.engine import dedupe_captures as _dedupe_captures
 
 
 def _load(path, default):
@@ -20,17 +21,6 @@ def _load(path, default):
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         return default
-
-
-def _dedupe_captures(caps):
-    seen, out = set(), []
-    for c in caps:
-        k = (c.get("type"), c.get("decoy"), c.get("access_key_id"),
-             c.get("event_name"), c.get("time"))
-        if k not in seen:
-            seen.add(k)
-            out.append(c)
-    return out
 
 
 def build_documents(paths):

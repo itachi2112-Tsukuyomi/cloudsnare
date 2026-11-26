@@ -109,7 +109,7 @@ cloudsnare/
 │   ├── deploy.py              #   Orchestrates decoy deployment
 │   ├── terraform_gen.py       #   Generates Terraform IaC
 │   ├── decoys.tf              #   Generated Terraform file
-│   ├── honeytoken.py          #   Generates fake credentials
+│   ├── honeytoken.py          #   Tracking id per honeytoken
 │   └── mirror.py              #   Copies real naming patterns
 │
 ├── capture/                   # STAGE 3: CAPTURE
@@ -299,16 +299,13 @@ CLOUDSNARE uses two naming strategies:
 - **Mirror** — copies the naming pattern of your REAL buckets (e.g., if you have `myapp-logs`, it creates `cloudsnare-myapp-backup-a1b2c3d4`)
 - **Juicy names** — uses irresistible names attackers can't ignore: `prod-db-backup`, `admin-credentials`, `customer-data-export`
 
-**Step 2: Generate honeytokens**
+**Step 2: Give each decoy a honeytoken**
 
-For each decoy, `honeytoken.py` creates:
-- A fake AWS access key shaped like `AKIA` + 16 random characters (the real AWS key format)
-- A fake secret key (40 random characters)
-- A `credentials.txt` file containing them (looks exactly like a real credentials file)
+`honeytoken.py` gives each decoy a unique tracking id. The honeytoken itself is a **real** IAM access key — not a random string. A random string shaped like an AWS key (`AKIA` + 16 characters) would never appear in CloudTrail, because AWS only logs keys that actually exist.
 
 **Step 3: Deploy via Terraform**
 
-Terraform creates each decoy as a public S3 bucket + deny-all IAM user + real access key. The `credentials.txt` inside the bucket contains the REAL (but powerless) key.
+Terraform creates each decoy as a public S3 bucket + deny-all IAM user + real access key, and writes a `credentials.txt` into the bucket containing that real (but powerless) key. It looks exactly like a leaked production credentials file.
 
 **Step 4: The attacker finds the bait**
 
