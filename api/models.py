@@ -113,37 +113,3 @@ class ActionResult(BaseModel):
     ok: bool
     message: str
     detail: Optional[Dict[str, Any]] = None
-
-
-# ---- Endpoint agent (laptop scanner) ---------------------------------------
-
-class EndpointFinding(BaseModel):
-    check: str
-    detail: str
-    risk: str          # HIGH | MEDIUM | LOW
-
-
-class EndpointReport(BaseModel):
-    hostname: str
-    os: Optional[str] = None
-    user: Optional[str] = None
-    agent_version: Optional[str] = None
-    reported_at: Optional[str] = None
-    findings: List[EndpointFinding] = []
-
-
-class EndpointSummary(BaseModel):
-    hostname: str
-    os: Optional[str] = None
-    user: Optional[str] = None
-    reported_at: Optional[str] = None
-    risk_score: int = 0
-    high: int = 0
-    medium: int = 0
-    low: int = 0
-    findings: List[EndpointFinding] = []
-
-
-class EndpointsResponse(BaseModel):
-    count: int = 0
-    endpoints: List[EndpointSummary] = []

@@ -25,11 +25,6 @@ except ImportError:
 # You can also set it via env var CLOUDSNARE_REGION.
 AWS_REGION = os.environ.get("CLOUDSNARE_REGION", "ap-south-1")
 
-# ---- Project prefix --------------------------------------------------------
-# Every decoy CLOUDSNARE creates gets this prefix so you can always tell
-# your traps apart from real resources (and clean them up easily).
-DECOY_PREFIX = "cloudsnare-decoy"
-
 # ---- Billing safety --------------------------------------------------------
 # The billing alarm fires if estimated monthly charges cross this (USD).
 # Keep it low — this is a student project on Free Tier.
@@ -120,5 +115,4 @@ INTEL_FILE = os.path.join(os.path.dirname(__file__), "data", "intelligence.json"
 REPORT_FILE = os.path.join(os.path.dirname(__file__), "data", "incident_report.md")
 REMEDIATION_FILE = os.path.join(os.path.dirname(__file__), "data", "remediations.json")
 REMEDIATION_REPORT = os.path.join(os.path.dirname(__file__), "data", "remediation_report.md")
-ENDPOINTS_FILE = os.path.join(os.path.dirname(__file__), "data", "endpoints.json")
 AGENT_AUDIT_LOG = os.path.join(os.path.dirname(__file__), "data", "agent_audit.json")

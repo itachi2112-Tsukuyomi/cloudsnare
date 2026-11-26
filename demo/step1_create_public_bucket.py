@@ -17,7 +17,7 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from create_critical_bucket import create, DEFAULT_NAME
+from scripts.create_public_bucket import create, DEFAULT_NAME
 from config import AWS_REGION
 
 

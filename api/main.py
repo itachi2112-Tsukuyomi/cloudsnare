@@ -39,7 +39,7 @@ from fastapi.responses import PlainTextResponse, FileResponse, JSONResponse
 
 from config import (
     AWS_REGION, SNAPSHOT_DIR, DECOY_STATE_FILE, CAPTURE_FILE,
-    INTEL_FILE, REPORT_FILE, REMEDIATION_FILE, ENDPOINTS_FILE,
+    INTEL_FILE, REPORT_FILE, REMEDIATION_FILE,
 )
 from mapper.snapshot import list_snapshots, load_snapshot, diff_latest_two
 from mapper.scoring import score_findings
