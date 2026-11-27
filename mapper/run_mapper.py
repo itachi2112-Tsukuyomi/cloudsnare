@@ -42,7 +42,7 @@ def print_findings(findings):
     print(f"\nTotal exposed resources: {len(findings)}")
 
 
-def print_diff(diff, new_path):
+def print_diff(diff):
     if diff is None:
         print("\n[i] First snapshot saved — no previous scan to compare against.")
         print("    Run the mapper again after a change to see diff detection.\n")
@@ -80,8 +80,7 @@ def main():
         for e in errors:
             print(f"    - {e['service']}: {e['error'][:120]}")
 
-    diff, _old, _new = diff_latest_two(SNAPSHOT_DIR)
-    print_diff(diff, path)
+    print_diff(diff_latest_two(SNAPSHOT_DIR))
 
 
 if __name__ == "__main__":

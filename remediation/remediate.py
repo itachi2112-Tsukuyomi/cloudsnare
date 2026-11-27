@@ -29,7 +29,7 @@ from config import (
 )
 from mapper.snapshot import list_snapshots, load_snapshot
 from remediation.engine import (
-    load_state, save_state, refresh_state, approve, apply_approved,
+    save_state, refresh_state, approve, apply_approved,
 )
 import json
 

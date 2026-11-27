@@ -174,7 +174,7 @@ def surface():
 
 @app.get("/api/changes", response_model=models.ChangesResponse)
 def changes():
-    diff, _old, _new = diff_latest_two(SNAPSHOT_DIR)
+    diff = diff_latest_two(SNAPSHOT_DIR)
     if diff is None:
         return models.ChangesResponse()
     return diff

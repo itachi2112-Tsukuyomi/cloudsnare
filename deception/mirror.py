@@ -7,9 +7,9 @@ naming style of your real resources and generates decoy names that
 blend in — so an attacker can't tell a trap from a genuine asset.
 
 Strategy (config.DECOY_NAMING):
-    mirror = derive names from your real resources' style
-    juicy  = use tempting fixed names (prod-db-backup, ...)
-    both   = mirror when real resources exist, else juicy
+    juicy         = use tempting fixed names (prod-db-backup, ...)
+    mirror / both = derive names from your real resources' style, falling
+                    back to juicy when there are no real resources
 """
 
 import re
@@ -75,17 +75,15 @@ def generate_decoy_names(real_names, count, naming, juicy_names):
     Return a list of `count` decoy base-names according to the strategy.
 
     real_names : list of real resource names from the Mapper snapshot
-    naming     : "mirror" | "juicy" | "both"
+    naming     : "juicy", or "mirror"/"both" (identical)
     juicy_names: fallback tempting names
     """
     real_names = [n for n in (real_names or []) if n]
 
-    if naming == "juicy":
+    if naming != "juicy" and real_names:
+        chosen = _mirror_names(real_names, count)
+    else:
         chosen = list(juicy_names)
-    elif naming == "mirror":
-        chosen = _mirror_names(real_names, count) if real_names else list(juicy_names)
-    else:  # both
-        chosen = _mirror_names(real_names, count) if real_names else list(juicy_names)
 
     # pad if we somehow have too few, trim if too many
     pool = list(juicy_names)

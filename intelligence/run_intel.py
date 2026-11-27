@@ -72,7 +72,7 @@ def main():
     print(f"Techniques mapped  : {len(intel['techniques'])}")
     print(f"Timeline events    : {len(intel['timeline'])}")
 
-    mode, path, reason = generate_report(intel, decoy_state, REPORT_FILE)
+    mode, path, reason = generate_report(intel, REPORT_FILE)
     print(f"\n[+] Intelligence saved : {os.path.basename(INTEL_FILE)}")
     print(f"[+] Incident report    : {os.path.basename(path)}  ({mode} mode)")
     if reason:

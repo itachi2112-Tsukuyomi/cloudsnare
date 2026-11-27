@@ -15,7 +15,7 @@ first-class output on its own.
 import json
 
 
-def _template_report(intel, decoy_state):
+def _template_report(intel):
     a = intel["attacker"]
     lines = []
     lines.append("# CLOUDSNARE Incident Report\n")
@@ -108,7 +108,7 @@ def _ai_report(intel):
     return text, None
 
 
-def generate_report(intel, decoy_state, report_path):
+def generate_report(intel, report_path):
     """
     Write the incident report to disk. Uses AI if available, else template.
     Returns (mode, path, reason) — reason says why AI was skipped, else None.
@@ -116,7 +116,7 @@ def generate_report(intel, decoy_state, report_path):
     text, reason = _ai_report(intel)
     mode = "AI"
     if not text:
-        text = _template_report(intel, decoy_state)
+        text = _template_report(intel)
         mode = "template"
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(text)

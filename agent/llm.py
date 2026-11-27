@@ -14,7 +14,6 @@ both to a simple internal shape so callers stay provider-agnostic.
 """
 
 import os
-import json
 
 
 class LLMUnavailable(Exception):

@@ -38,9 +38,8 @@ def retrieve(question, k=4):
     """Build corpus + retrieve top-k relevant documents (no LLM)."""
     docs = build_documents(_paths())
     if not docs:
-        return [], 0
-    retriever = TfidfRetriever().build(docs)
-    return retriever.query(question, k=k), len(docs)
+        return []
+    return TfidfRetriever().build(docs).query(question, k=k)
 
 
 def _llm_answer(question, hits):
@@ -80,7 +79,7 @@ def answer(question, k=4):
     Full RAG answer. Returns dict:
       { answer, mode, sources: [retrieved docs], error }
     """
-    hits, _corpus_size = retrieve(question, k=k)
+    hits = retrieve(question, k=k)
 
     if not hits:
         return {

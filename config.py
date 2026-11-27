@@ -30,7 +30,7 @@ AWS_REGION = os.environ.get("CLOUDSNARE_REGION", "ap-south-1")
 # Keep it low — this is a student project on Free Tier.
 BILLING_ALARM_THRESHOLD_USD = 5
 
-# Email that receives the billing + breach alerts.
+# Email that receives the billing alert.
 # Set via env var CLOUDSNARE_ALERT_EMAIL before running setup_billing_alarm.py
 # (keeps your real address out of the committed file).
 ALERT_EMAIL = os.environ.get("CLOUDSNARE_ALERT_EMAIL", "YOUR_EMAIL@example.com")
@@ -39,10 +39,10 @@ ALERT_EMAIL = os.environ.get("CLOUDSNARE_ALERT_EMAIL", "YOUR_EMAIL@example.com")
 # How many decoy buckets to deploy by default.
 DECOY_COUNT = 3
 
-# Naming strategy: "mirror" | "juicy" | "both"
-#   mirror = copy the naming style of your real resources
-#   juicy  = use tempting fixed names (prod-db-backup, ...)
-#   both   = mirror when real resources exist, else juicy
+# Naming strategy:
+#   juicy          = use tempting fixed names (prod-db-backup, ...)
+#   mirror / both  = copy the naming style of your real resources, falling
+#                    back to the juicy names when there are none to copy
 DECOY_NAMING = "both"
 
 # Tempting fallback names used when there's nothing to mirror.
@@ -65,10 +65,6 @@ CAPTURE_LOOKBACK_MIN = 60
 
 # Poll interval (seconds) for the live watch loop.
 CAPTURE_POLL_SECONDS = 30
-
-# SNS topic name reused for breach alerts (same one billing uses is fine,
-# but we create a dedicated one for clarity).
-BREACH_SNS_TOPIC = "cloudsnare-breach-alerts"
 
 # ---- Intelligence (Part 6) -------------------------------------------------
 # The AI incident report is OPTIONAL. If an Anthropic API key is present

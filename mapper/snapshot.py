@@ -75,15 +75,8 @@ def diff_snapshots(old, new):
 
 
 def diff_latest_two(snapshot_dir):
-    """
-    Convenience: diff the two most recent snapshots.
-
-    Returns (diff, old_path, new_path) or (None, ...) if there aren't
-    at least two snapshots yet.
-    """
+    """Diff the two most recent snapshots, or None if there aren't two yet."""
     snaps = list_snapshots(snapshot_dir)
     if len(snaps) < 2:
-        return None, None, (snaps[-1] if snaps else None)
-    old_path, new_path = snaps[-2], snaps[-1]
-    diff = diff_snapshots(load_snapshot(old_path), load_snapshot(new_path))
-    return diff, old_path, new_path
+        return None
+    return diff_snapshots(load_snapshot(snaps[-2]), load_snapshot(snaps[-1]))
